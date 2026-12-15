@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketing Insights · Executive Summary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --nav:#28224f; --nav-2:#352e63; --nav-3:#3e3770; --accent:#e5408a;
+    --bg:#eeedf3; --card:#fff; --ink:#2b2b3a; --muted:#6f6d80; --line:#e6e4ee;
+    --purple:#7c3fd6; --lav:#ece2fc; --lav2:#e1d2fa;
+    --c-prog:#7c3fd6; --c-search:#e86aa6; --c-social:#74c3ef; --c-org:#f07a2a;
+    --up:#2f9d55; --down:#e5484d;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
+  .app{display:grid;grid-template-columns:258px 1fr;grid-template-rows:46px 1fr;min-height:100vh}
+
+  /* ---------- sidebar ---------- */
+  .side{grid-row:1 / span 2;background:var(--nav);color:#d8d5ee;display:flex;flex-direction:column}
+  .logo{display:flex;align-items:center;gap:8px;padding:28px 26px 30px}
+  .logo .mark{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#f06ac0,#a33be0 55%,#6d2bd9);display:grid;place-items:center;color:#fff;font-weight:800;font-size:17px;letter-spacing:-.5px;box-shadow:0 0 0 3px rgba(255,255,255,.08)}
+  .logo .word{color:#fff;font-size:29px;font-weight:600;letter-spacing:-.6px}
+  .nav-title{padding:6px 30px 16px;color:#a7a3c7;font-size:15px}
+  .nav-group{background:var(--nav-2);padding:8px 0}
+  .nav-group .hd{padding:12px 32px;font-size:15px;color:#e8e6f7}
+  .nav a{display:block;color:#d8d5ee;text-decoration:none;padding:12px 26px;font-size:15px;cursor:pointer}
+  .nav-group a{padding:12px 54px;font-size:14px}
+  .nav a:hover{color:#fff;background:rgba(255,255,255,.04)}
+  .nav a.active{color:#fff;font-weight:700;position:relative}
+  .nav a.active::after{content:"";position:absolute;right:0;top:0;bottom:0;width:7px;background:var(--accent)}
+  .nav-list{padding-top:44px}
+  .help{margin:auto 14px 16px;background:var(--nav-3);border-radius:10px;padding:46px 12px 14px;text-align:center;position:relative}
+  .help .q{position:absolute;top:-24px;left:50%;transform:translateX(-50%);width:48px;height:48px;border-radius:50%;background:#8f5be8;border:4px solid #fff;display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px}
+  .help h4{margin:0 0 14px;color:#fff;font-size:18px}
+  .help a{display:block;color:#d8d5ee;padding:7px;font-size:15px;text-decoration:none}
+
+  /* ---------- filter bar ---------- */
+  .top{background:var(--nav);display:flex;align-items:center;gap:72px;padding:0 18px 0 16px}
+  .flt{position:relative;flex:1;max-width:278px}
+  .flt.date{flex:0 0 278px;margin-left:auto}
+  .flt>button{width:100%;height:32px;border:1.5px solid #b9b5d6;border-radius:10px;background:transparent;color:#d5d2ea;font:inherit;font-size:13px;display:flex;align-items:center;gap:8px;padding:0 12px;cursor:pointer;text-align:left}
+  .flt>button.on{border-color:#fff;color:#fff;background:rgba(255,255,255,.07)}
+  .flt>button .lbl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .flt>button svg{flex:none}
+  .panel{display:none;position:absolute;top:38px;left:0;width:300px;background:#fff;color:var(--ink);border-radius:10px;box-shadow:0 12px 32px rgba(20,16,50,.28);z-index:50;padding:10px}
+  .flt.date .panel{left:auto;right:0}
+  .panel.open{display:block}
+  .panel input[type=search]{width:100%;border:1px solid var(--line);border-radius:7px;padding:7px 9px;font:inherit;margin-bottom:6px}
+  .panel .opts{max-height:280px;overflow:auto}
+  .panel label{display:flex;gap:8px;align-items:center;padding:6px 4px;border-radius:6px;cursor:pointer;font-size:13px}
+  .panel label:hover{background:#f4f0fd}
+  .panel .acts{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+  .panel .acts button,.presets button{border:0;background:none;color:var(--purple);font:inherit;font-weight:700;cursor:pointer;padding:4px 6px;border-radius:6px}
+  .presets{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-bottom:8px}
+  .presets button{text-align:left;color:var(--ink);font-weight:500}
+  .presets button:hover,.presets button.sel{background:#f1eafd;color:var(--purple)}
+  .custom{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);padding-top:8px;font-size:12px}
+  .custom input{flex:1;font:inherit;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:4px}
+  .cmp-note{font-size:11.5px;color:var(--muted);margin-top:8px}
+
+  /* ---------- content ---------- */
+  .main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.585fr);gap:24px;padding:16px 18px 16px 28px}
+  .left{display:grid;grid-template-rows:auto auto 1fr;gap:20px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 42px}
+  .card{background:var(--card);border-radius:12px;box-shadow:0 2px 6px rgba(40,34,79,.10),0 1px 2px rgba(40,34,79,.06)}
+  .kpi{height:236px;padding:28px 18px 0;text-align:center;display:flex;flex-direction:column;align-items:center;cursor:default}
+  .kpi .t{font-size:19px;color:#4b4a5c}
+  .kpi .v{font-size:37px;font-weight:500;line-height:1.25;margin-top:2px;color:#1f1f2b}
+  .kpi .d{font-size:17px;margin-top:2px}
+  .kpi svg{margin-top:auto;margin-bottom:6px}
+  .up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--muted)}
+  .arr{font-size:.72em;margin-right:4px;vertical-align:1px}
+
+  .chart-card{padding:10px 18px 6px;position:relative;min-height:600px;display:flex;flex-direction:column}
+  .tools{display:flex;justify-content:flex-end;align-items:center;gap:16px;color:#55536a;padding:2px 4px 0}
+  .tools .sep{width:1px;height:24px;background:var(--line)}
+  .ib{border:0;background:none;padding:4px;cursor:pointer;color:#55536a;border-radius:6px;display:grid;place-items:center}
+  .ib:hover{background:#f2effa;color:var(--purple)}
+  .ib:disabled{opacity:.3;cursor:default;background:none}
+  .metric-sel{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:7px;padding:3px 6px;color:var(--ink);background:#fff;margin-right:auto}
+  #chart{flex:1;position:relative}
+  .tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);box-shadow:0 8px 22px rgba(20,16,50,.18);border-radius:8px;padding:8px 10px;font-size:12.5px;display:none;z-index:5;min-width:170px}
+  .tip b{display:block;margin-bottom:4px}
+  .tip .r{display:flex;justify-content:space-between;gap:14px}
+  .tip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+
+  .right{display:flex;flex-direction:column;gap:20px}
+  .tcard{padding:14px 0 6px}
+  .thead{display:flex;align-items:center;gap:10px;padding:0 14px 0 22px}
+  .thead .ic{width:36px;height:36px;border-radius:50%;background:#7c3fd6;display:grid;place-items:center;flex:none}
+  .thead h3{margin:0;font-size:22px;font-weight:500;flex:1;padding-top:6px}
+  .thead .ib{margin-top:-14px}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th{font-weight:500;color:#6f6d80;text-align:right;padding:2px 12px 6px;font-size:15px;white-space:nowrap}
+  th:first-child{text-align:left;padding-left:12px}
+  th.sortable{cursor:pointer} th.sortable:hover{color:var(--purple)}
+  td{padding:0 12px;height:38.5px;border-top:1px solid #ececf2;text-align:right;white-space:nowrap}
+  td:first-child{text-align:left;max-width:0;width:44%;overflow:hidden;text-overflow:ellipsis}
+  td.h{text-align:left}
+  tbody tr{cursor:pointer}
+  tbody tr:hover td{background-image:linear-gradient(rgba(124,63,214,.05),rgba(124,63,214,.05))}
+  tbody tr.sel td:first-child{font-weight:800;color:var(--purple)}
+  .scroll{max-height:none;overflow:auto}
+  #tbl-campaign .scroll{max-height:310px}
+  #tbl-channel{min-height:344px}
+  .footnote{font-size:11.5px;color:var(--muted);padding:0 6px}
+  @media (max-width:1400px){.top{gap:20px}.kpis{gap:16px}.kpi .v{font-size:31px}}
+  @media (max-width:1100px){.main{grid-template-columns:1fr}.app{grid-template-columns:1fr}.side{display:none}.top{overflow-x:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="logo"><div class="mark">im</div><div class="word">improvado</div></div>
+    <div class="nav-title">Marketing Insights</div>
+    <nav class="nav">
+      <div class="nav-group">
+        <div class="hd">Cross Channel</div>
+        <a class="active">Executive Summary</a>
+        <a>Channel Performance</a>
+        <a>Channel Segments &amp; Trends</a>
+      </div>
+      <div class="nav-list">
+        <a>Paid Ads x Google Analytics</a><a>Paid Search</a><a>Paid Social</a><a>Search Engine Opt.</a>
+        <a>Organic Social</a><a>Programmatic</a><a>eCommerce</a>
+      </div>
+    </nav>
+    <div class="help">
+      <div class="q">?</div>
+      <h4>Need Help?</h4>
+      <a>Contact Improvado</a><a>Data Source Dictionary</a><a>MCDM Dictionary</a><a>Improvado? Ask AI</a>
+    </div>
+  </aside>
+
+  <header class="top" id="top"></header>
+
+  <main class="main">
+    <section class="left">
+      <div class="kpis" id="kpis"></div>
+      <div class="card chart-card">
+        <div class="tools">
+          <select class="metric-sel" id="metric" title="Metric">
+            <option value="spend">Spend</option><option value="imp">Impressions</option><option value="clk">Clicks</option>
+            <option value="conv">Conversions</option><option value="ctr">CTR</option><option value="cpc">CPC</option>
+          </select>
+          <button class="ib" id="drillUp" title="Drill up (coarser time grain)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>
+          <button class="ib" id="drillDown" title="Drill down (finer time grain)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg></button>
+          <button class="ib" title="Export CSV" data-export="chart"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="15" height="18" rx="1"/><path d="M7 17v-4M11 17V9M15 17v-6"/><circle cx="19" cy="5" r="2.4" fill="#fff"/></svg></button>
+          <span class="sep"></span>
+          <button class="ib" title="Clear all filters" data-clear><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M7 12h10M10 18h4"/></svg></button>
+          <button class="ib" title="Export CSV" data-export="chart"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+        </div>
+        <div id="chart"><div class="tip" id="tip"></div></div>
+      </div>
+    </section>
+    <section class="right">
+      <div class="card tcard" id="tbl-channel"></div>
+      <div class="card tcard" id="tbl-source"></div>
+      <div class="card tcard" id="tbl-campaign"></div>
+      <div class="footnote">Synthetic data · % Δ compares the selected range with the previous period of equal length · click a row to cross-filter.</div>
+    </section>
+  </main>
+</div>
+
+<script>
+const D = /*__DATA__*/null;
+/* row layout: [day, channel, source, campaign, adset, imp, clk, spend, conv, vv] */
+const COL = {channel:1, source:2, campaign:3, adset:4};
+const DAY0 = Date.parse(D.start + "T00:00:00Z"), MS = 864e5;
+const NDAYS = Math.max(...D.rows.map(r => r[0])) + 1;
+const CH_COLOR = {"Programmatic":"#7c3fd6","Paid Search":"#e86aa6","Paid Social":"#74c3ef","Organic":"#f07a2a"};
+const CH_ORDER = ["Programmatic","Paid Search","Paid Social","Organic"];
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+const dayDate = d => new Date(DAY0 + d * MS);
+const dayISO = d => dayDate(d).toISOString().slice(0, 10);
+const isoDay = s => Math.round((Date.parse(s + "T00:00:00Z") - DAY0) / MS);
+const fmtDay = d => { const t = dayDate(d); return `${MON[t.getUTCMonth()]} ${t.getUTCDate()}, ${t.getUTCFullYear()}`; };
+
+const state = {
+  f: {source:new Set(), channel:new Set(), campaign:new Set(), adset:new Set()},
+  from: isoDay("2023-01-01"), to: isoDay("2023-12-31"),
+  metric: "spend", gran: null, sort: {}
+};
+
+/* ---------------- number formatting ---------------- */
+function short(v, dp = 1){
+  const a = Math.abs(v);
+  if (a >= 1e9) return (v/1e9).toFixed(2) + "B";
+  if (a >= 1e6) return (v/1e6).toFixed(2) + "M";
+  if (a >= 1e3) return (v/1e3).toFixed(a >= 1e5 ? 0 : dp) + "K";
+  return a >= 100 || Number.isInteger(v) ? Math.round(v).toLocaleString("en-US") : v.toFixed(dp);
+}
+const money = (v, dp) => (v < 0 ? "-$" : "$") + (Math.abs(v) < 1000 ? Math.abs(v).toFixed(dp ?? 2) : short(Math.abs(v), 1));
+const pct = (v, dp = 2) => (v * 100).toFixed(dp) + "%";
+
+/* ---------------- metric definitions ---------------- */
+const M = {
+  spend:{t:"Spend", val:s => s.spend, fmt:v => money(v), dfmt:v => money(v), good:+1},
+  cpm:{t:"CPM", val:s => s.imp ? s.spend / s.imp * 1000 : NaN, fmt:v => money(v), dfmt:v => money(v), good:-1},
+  ctr:{t:"CTR", val:s => s.imp ? s.clk / s.imp : NaN, fmt:v => pct(v), dfmt:v => (v*100).toFixed(2) + " pp", good:+1},
+  cpc:{t:"CPC", val:s => s.clk ? s.spend / s.clk : NaN, fmt:v => money(v), dfmt:v => money(v), good:-1},
+  vv:{t:"Video Views", val:s => s.vv, fmt:v => short(v), dfmt:v => short(v), good:+1},
+  imp:{t:"Impressions", val:s => s.imp, fmt:v => short(v), dfmt:v => short(v), good:+1},
+  conv:{t:"Conversions", val:s => s.conv, fmt:v => short(v), dfmt:v => short(v), good:+1},
+  cvr:{t:"Conversion Rate", val:s => s.clk ? s.conv / s.clk : NaN, fmt:v => pct(v), dfmt:v => (v*100).toFixed(2) + " pp", good:+1},
+  clk:{t:"Clicks", val:s => s.clk, fmt:v => short(v), dfmt:v => short(v), good:+1},
+};
+const KPI_ORDER = ["spend","cpm","ctr","cpc","vv","imp","conv","cvr"];
+
+/* ---------------- aggregation ---------------- */
+const zero = () => ({imp:0, clk:0, spend:0, conv:0, vv:0});
+function add(s, r){ s.imp += r[5]; s.clk += r[6]; s.spend += r[7]; s.conv += r[8]; s.vv += r[9]; }
+function passDims(r, except){
+  for (const k in COL){ if (k === except) continue; const set = state.f[k]; if (set.size && !set.has(r[COL[k]])) return false; }
+  return true;
+}
+function periods(){
+  const len = state.to - state.from + 1;
+  return {len, pFrom: state.from - len, pTo: state.from - 1};
+}
+function filtered(){
+  const {pFrom, pTo} = periods(), cur = [], prev = [];
+  for (const r of D.rows){
+    if (!passDims(r)) continue;
+    if (r[0] >= state.from && r[0] <= state.to) cur.push(r);
+    else if (r[0] >= pFrom && r[0] <= pTo) prev.push(r);
+  }
+  return {cur, prev, hasPrev: pFrom >= 0};
+}
+function groupBy(rows, keyFn){
+  const m = new Map();
+  for (const r of rows){ const k = keyFn(r); let s = m.get(k); if (!s){ s = zero(); m.set(k, s); } add(s, r); }
+  return m;
+}
+const total = rows => { const s = zero(); rows.forEach(r => add(s, r)); return s; };
+
+/* time buckets */
+const GRANS = ["day","week","month"];
+function bucketKey(d, g){
+  if (g === "day") return d;
+  if (g === "week") return d - ((dayDate(d).getUTCDay() + 6) % 7);   // monday
+  const t = dayDate(d); return t.getUTCFullYear() * 12 + t.getUTCMonth();
+}
+function bucketList(g){
+  const keys = []; let last = null;
+  for (let d = state.from; d <= state.to; d++){ const k = bucketKey(d, g); if (k !== last){ keys.push(k); last = k; } }
+  return keys;
+}
+function bucketLabel(k, g){
+  if (g === "month") return `${MON[k % 12]} ${Math.floor(k / 12)}`;
+  const t = dayDate(k); return `${MON[t.getUTCMonth()]} ${t.getUTCDate()}`;
+}
+const autoGran = len => len <= 45 ? "day" : len <= 190 ? "week" : "month";
+
+/* ---------------- filter bar ---------------- */
+const ICON = {
+  source:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>',
+  channel:'<svg width="16" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M2 5a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/></svg>',
+  campaign:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="14" cy="10" r="6.5"/><path d="M9.5 14.5 3 21"/></svg>',
+  adset:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="4" r="2"/><circle cx="6" cy="20" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 6v12M18 10c0 4-6 3-12 8"/></svg>',
+  date:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3v3H8z" fill="currentColor"/></svg>'
+};
+const CARET = '<svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><path d="M1 3h8L5 7.5z"/></svg>';
+const FILTERS = [["source","Data Source"],["channel","Channel"],["campaign","Campaign"],["adset","Ad Set"]];
+const topBar = document.getElementById("top");
+
+function closePanels(except){ document.querySelectorAll(".panel.open").forEach(p => { if (p !== except) p.classList.remove("open"); }); }
+document.addEventListener("click", e => { if (!e.target.closest(".flt")) closePanels(); });
+
+for (const [key, label] of FILTERS){
+  const w = document.createElement("div"); w.className = "flt"; w.dataset.key = key;
+  w.innerHTML = `<button>${ICON[key]}<span class="lbl">${label}</span>${CARET}</button>
+    <div class="panel"><input type="search" placeholder="Search ${label.toLowerCase()}…"><div class="opts"></div>
+    <div class="acts"><button data-a="all">Select all</button><button data-a="clear">Reset</button></div></div>`;
+  const btn = w.querySelector("button"), panel = w.querySelector(".panel"), q = w.querySelector("input"), opts = w.querySelector(".opts");
+  const fill = () => {
+    const present = new Set();
+    for (const r of D.rows) if (r[0] >= state.from && r[0] <= state.to && passDims(r, key)) present.add(r[COL[key]]);
+    const set = state.f[key], term = q.value.toLowerCase();
+    opts.innerHTML = [...present].map(i => [i, D.dims[key][i]]).sort((a, b) => a[1].localeCompare(b[1]))
+      .filter(([, n]) => n.toLowerCase().includes(term))
+      .map(([i, n]) => `<label><input type="checkbox" value="${i}" ${set.has(i) ? "checked" : ""}>${n}</label>`).join("")
+      || '<div style="padding:8px;color:#888">No values</div>';
+  };
+  btn.onclick = () => { const open = !panel.classList.contains("open"); closePanels(); if (open){ q.value = ""; fill(); panel.classList.add("open"); q.focus(); } };
+  q.oninput = fill;
+  opts.onchange = e => { const v = +e.target.value; e.target.checked ? state.f[key].add(v) : state.f[key].delete(v); render(); };
+  panel.querySelector('[data-a=all]').onclick = () => { opts.querySelectorAll("input").forEach(c => { c.checked = true; state.f[key].add(+c.value); }); render(); };
+  panel.querySelector('[data-a=clear]').onclick = () => { state.f[key].clear(); fill(); render(); };
+  w._label = label;
+  topBar.appendChild(w);
+}
+
+/* date range */
+const PRESETS = [
+  ["Q1 2023","2023-01-01","2023-03-31"],["Q2 2023","2023-04-01","2023-06-30"],
+  ["Q3 2023","2023-07-01","2023-09-30"],["Q4 2023","2023-10-01","2023-12-31"],
+  ["H2 2023","2023-07-01","2023-12-31"],["Full year 2023","2023-01-01","2023-12-31"],
+  ["Last 30 days","2023-12-02","2023-12-31"],["BFCM 2023","2023-11-15","2023-12-02"],
+  ["Full year 2022","2022-01-01","2022-12-31"],["All time","2022-01-01","2023-12-31"]
+];
+const dw = document.createElement("div"); dw.className = "flt date";
+dw.innerHTML = `<button class="on">${ICON.date}<span class="lbl" id="dateLbl"></span>${CARET}</button>
+  <div class="panel"><div class="presets">${PRESETS.map((p, i) => `<button data-i="${i}">${p[0]}</button>`).join("")}</div>
+  <div class="custom"><input type="date" id="dFrom" min="2022-01-01" max="2023-12-31"> – <input type="date" id="dTo" min="2022-01-01" max="2023-12-31"></div>
+  <div class="cmp-note" id="cmpNote"></div></div>`;
+topBar.appendChild(dw);
+const dPanel = dw.querySelector(".panel");
+dw.querySelector("button").onclick = () => { const o = !dPanel.classList.contains("open"); closePanels(); if (o) dPanel.classList.add("open"); };
+dw.querySelectorAll(".presets button").forEach(b => b.onclick = () => {
+  const p = PRESETS[+b.dataset.i]; state.from = isoDay(p[1]); state.to = isoDay(p[2]); state.gran = null; render();
+});
+const setCustom = () => {
+  const a = isoDay(dFrom.value), b = isoDay(dTo.value);
+  if (isNaN(a) || isNaN(b) || a > b) return;
+  state.from = Math.max(0, a); state.to = Math.min(NDAYS - 1, b); state.gran = null; render();
+};
+dFrom.onchange = setCustom; dTo.onchange = setCustom;
+
+/* ---------------- KPI cards ---------------- */
+function sparkline(series, color = "#8a4fe0", w = 168, h = 92){
+  const v = series.filter(x => isFinite(x));
+  if (v.length < 2) return `<svg width="${w}" height="${h}"></svg>`;
+  const mn = Math.min(...v), mx = Math.max(...v), rg = mx - mn || 1;
+  const pts = series.map((y, i) => isFinite(y) ? `${(i / (series.length - 1) * w).toFixed(1)},${(h - 3 - (y - mn) / rg * (h - 6)).toFixed(1)}` : null).filter(Boolean);
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline points="${pts.join(" ")}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+}
+function deltaHTML(key, cur, prev, hasPrev, absFmt){
+  if (!hasPrev || !isFinite(prev) || !isFinite(cur)) return `<span class="flat">–</span>`;
+  const d = cur - prev, m = M[key];
+  const cls = Math.abs(d) < 1e-12 ? "flat" : (d > 0) === (m.good > 0) ? "up" : "down";
+  const arrow = d >= 0 ? "▲" : "▼";
+  return `<span class="${cls}"><span class="arr">${arrow}</span>${absFmt ? absFmt(Math.abs(d)) : ""}</span>`;
+}
+function renderKPIs(F){
+  const cur = total(F.cur), prev = total(F.prev);
+  const g = periods().len <= 120 ? "day" : "week", keys = bucketList(g);
+  const byB = groupBy(F.cur, r => bucketKey(r[0], g));
+  const {pFrom, pTo} = periods();
+  kpis.innerHTML = KPI_ORDER.map(k => {
+    const m = M[k], c = m.val(cur), p = m.val(prev);
+    const series = keys.map(b => m.val(byB.get(b) || zero()));
+    const rel = isFinite(p) && p ? ((c - p) / p * 100).toFixed(1) + "% vs previous period" : "";
+    return `<div class="card kpi" title="${F.hasPrev ? `Previous period: ${fmtDay(pFrom)} – ${fmtDay(pTo)}\n${rel}` : "No data for the previous period"}">
+      <div class="t">${m.t}</div><div class="v">${isFinite(c) ? m.fmt(c) : "–"}</div>
+      <div class="d">${deltaHTML(k, c, p, F.hasPrev, m.dfmt)}</div>${sparkline(series)}</div>`;
+  }).join("");
+}
+
+/* ---------------- time series ---------------- */
+let chartModel = null;
+function niceStep(max, n = 6){
+  const raw = max / n, p = Math.pow(10, Math.floor(Math.log10(raw || 1))), e = raw / p;
+  return (e <= 1 ? 1 : e <= 2 ? 2 : e <= 2.5 ? 2.5 : e <= 5 ? 5 : 10) * p;
+}
+function renderChart(F){
+  const len = periods().len, g = state.gran || autoGran(len), m = M[state.metric];
+  drillUp.disabled = g === "month"; drillDown.disabled = g === "day";
+  const keys = bucketList(g);
+  const grp = groupBy(F.cur, r => D.dims.channel[r[1]] + "|" + bucketKey(r[0], g));
+  const chans = CH_ORDER.filter(c => F.cur.some(r => D.dims.channel[r[1]] === c));
+  const series = chans.map(c => ({name:c, color:CH_COLOR[c], vals:keys.map(k => { const s = grp.get(c + "|" + k); return s ? m.val(s) : (["ctr","cpc"].includes(state.metric) ? NaN : 0); })}));
+  chartModel = {keys, g, series, m};
+
+  const box = document.getElementById("chart"), W = box.clientWidth, H = Math.max(420, box.clientHeight);
+  const L = 66, R = 26, T = 52, B = 56, iw = W - L - R, ih = H - T - B;
+  const max = Math.max(1e-9, ...series.flatMap(s => s.vals.filter(isFinite)));
+  const step = niceStep(max), ymax = Math.ceil(max / step) * step;
+  const x = i => L + (keys.length === 1 ? iw / 2 : i / (keys.length - 1) * iw), y = v => T + ih - v / ymax * ih;
+  const yl = v => state.metric === "ctr" ? pct(v, 1) : (["spend","cpc"].includes(state.metric) ? money(v, v < 10 ? 2 : 0) : short(v));
+  let s = `<svg width="${W}" height="${H}" style="display:block">`;
+  for (let v = 0; v <= ymax + step / 2; v += step){
+    s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#ececf2"/><text x="${L - 12}" y="${y(v) + 5}" text-anchor="end" font-size="14" fill="#333">${yl(v).replace(/\.0(?=[KMB%])/, "")}</text>`;
+  }
+  const every = Math.ceil(keys.length / 24);
+  keys.forEach((k, i) => {
+    s += `<line x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${T + ih}" stroke="#f1f0f5"/>`;
+    if (i % every) return;
+    const row = keys.length > 6 ? (i / every) % 2 : 0;
+    s += `<text x="${x(i)}" y="${T + ih + 20 + row * 20}" text-anchor="middle" font-size="14" fill="#333">${bucketLabel(k, g)}</text>`;
+  });
+  s += `<line x1="${L}" x2="${L}" y1="${T}" y2="${T + ih}" stroke="#555"/><line x1="${L}" x2="${W - R}" y1="${T + ih}" y2="${T + ih}" stroke="#555"/>`;
+  let lx = L + 6;
+  for (const se of series){
+    const d = se.vals.map((v, i) => isFinite(v) ? `${x(i).toFixed(1)},${y(v).toFixed(1)}` : null).filter(Boolean).join(" ");
+    s += `<polyline points="${d}" fill="none" stroke="${se.color}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    s += `<line x1="${lx}" x2="${lx + 32}" y1="${T - 22}" y2="${T - 22}" stroke="${se.color}" stroke-width="3"/><text x="${lx + 40}" y="${T - 17}" font-size="15" fill="#333">${se.name}</text>`;
+    lx += 48 + se.name.length * 8.6 + 22;
+  }
+  s += `<line id="hover" x1="0" x2="0" y1="${T}" y2="${T + ih}" stroke="#999" stroke-dasharray="3 3" visibility="hidden"/>`;
+  s += `<rect x="${L}" y="${T}" width="${iw}" height="${ih}" fill="transparent" id="hit"/></svg>`;
+  box.innerHTML = s + '<div class="tip" id="tip"></div>';
+  const hit = box.querySelector("#hit"), hl = box.querySelector("#hover"), tip = box.querySelector("#tip");
+  hit.onmousemove = e => {
+    const r = box.getBoundingClientRect(), mx = e.clientX - r.left;
+    const i = Math.max(0, Math.min(keys.length - 1, Math.round((mx - L) / iw * (keys.length - 1))));
+    hl.setAttribute("x1", x(i)); hl.setAttribute("x2", x(i)); hl.setAttribute("visibility", "visible");
+    tip.innerHTML = `<b>${bucketLabel(keys[i], g)}${g === "week" ? " (week)" : ""} · ${m.t}</b>` +
+      series.map(se => `<div class="r"><span><i style="background:${se.color}"></i>${se.name}</span><span>${isFinite(se.vals[i]) ? m.fmt(se.vals[i]) : "–"}</span></div>`).join("");
+    tip.style.display = "block";
+    const tx = x(i) + 14 + 190 > W ? x(i) - 204 : x(i) + 14;
+    tip.style.left = tx + "px"; tip.style.top = (e.clientY - r.top - 20) + "px";
+  };
+  hit.onmouseleave = () => { tip.style.display = "none"; hl.setAttribute("visibility", "hidden"); };
+}
+metric.onchange = () => { state.metric = metric.value; render(); };
+drillUp.onclick = () => { const g = state.gran || autoGran(periods().len); state.gran = GRANS[Math.min(2, GRANS.indexOf(g) + 1)]; render(); };
+drillDown.onclick = () => { const g = state.gran || autoGran(periods().len); state.gran = GRANS[Math.max(0, GRANS.indexOf(g) - 1)]; render(); };
+
+/* ---------------- tables ---------------- */
+const TABLES = [
+  {id:"tbl-channel", key:"channel", title:"Channel Performance", col:"Channel",
+   icon:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5" stroke-dasharray="2 2.2"/><circle cx="12" cy="3.5" r="1.6" fill="#fff"/><circle cx="12" cy="20.5" r="1.6" fill="#fff"/><circle cx="3.5" cy="12" r="1.6" fill="#fff"/><circle cx="20.5" cy="12" r="1.6" fill="#fff"/></svg>'},
+  {id:"tbl-source", key:"source", title:"Data Source Performance", col:"Source",
+   icon:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z" fill="#fff"/></svg>'},
+  {id:"tbl-campaign", key:"campaign", title:"Campaign Performance", col:"Campaign",
+   icon:'<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" opacity=".95"/></svg>'}
+];
+const HEAD_ICONS = `<button class="ib" title="Export CSV" data-export="%ID%"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="15" height="18" rx="1"/><path d="M7 17v-4M11 17V9M15 17v-6"/><circle cx="19" cy="5" r="2.4" fill="#fff"/></svg></button>
+  <button class="ib" title="Clear this filter" data-clearkey="%KEY%"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M7 12h10M10 18h4"/></svg></button>
+  <button class="ib" title="Export CSV" data-export="%ID%"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>`;
+const tableData = {};
+
+function chg(c, p){
+  if (!isFinite(p) || !p || !isFinite(c)) return {txt:"-", v:NaN};
+  return {v:(c - p) / p};
+}
+function chgHTML(o){
+  if (!isFinite(o.v)) return "-";
+  const up = o.v >= 0;
+  return `${(o.v * 100).toFixed(1)}% <span class="${up ? "up" : "down"}" style="font-size:12px">${up ? "🠕" : "🠗"}</span>`;
+}
+function heat(v, max, base){ const a = max ? 0.25 + 0.75 * (v / max) : 0; return `background:rgba(${base},${a.toFixed(3)})`; }
+
+function renderTables(F){
+  for (const T of TABLES){
+    const ci = COL[T.key];
+    // own dimension filter is ignored so all rows stay visible; selected rows are highlighted instead
+    const cur = [], prev = [], {pFrom, pTo} = periods();
+    for (const r of D.rows){
+      if (!passDims(r, T.key)) continue;
+      if (r[0] >= state.from && r[0] <= state.to) cur.push(r); else if (r[0] >= pFrom && r[0] <= pTo) prev.push(r);
+    }
+    const gc = groupBy(cur, r => r[ci]), gp = groupBy(prev, r => r[ci]);
+    let rows = [...gc].map(([k, s]) => {
+      const p = gp.get(k) || zero(), ctr = M.ctr.val(s);
+      return {k, name:D.dims[T.key][k], imp:s.imp, dImp:chg(s.imp, F.hasPrev ? p.imp : NaN), ctr, dCtr:chg(ctr, F.hasPrev ? M.ctr.val(p) : NaN), s};
+    });
+    const sort = state.sort[T.id] || {by:"imp", dir:-1};
+    rows.sort((a, b) => {
+      const va = sort.by === "name" ? a.name : (sort.by.startsWith("d") ? a[sort.by].v : a[sort.by]);
+      const vb = sort.by === "name" ? b.name : (sort.by.startsWith("d") ? b[sort.by].v : b[sort.by]);
+      if (typeof va === "string") return va.localeCompare(vb) * sort.dir;
+      return ((isFinite(va) ? va : -Infinity) - (isFinite(vb) ? vb : -Infinity)) * sort.dir;
+    });
+    tableData[T.id] = {T, rows};
+    const mImp = Math.max(...rows.map(r => r.imp)), mCtr = Math.max(...rows.map(r => r.ctr || 0));
+    const sel = state.f[T.key];
+    const arrow = c => sort.by === c ? (sort.dir < 0 ? " ▾" : " ▴") : "";
+    document.getElementById(T.id).innerHTML = `
+      <div class="thead"><div class="ic">${T.icon}</div><h3>${T.title}</h3>${HEAD_ICONS.replaceAll("%ID%", T.id).replaceAll("%KEY%", T.key)}</div>
+      <div class="scroll"><table><thead><tr>
+        <th class="sortable" data-s="name">${T.col}${arrow("name")}</th><th class="sortable h" data-s="imp" style="text-align:left">Impressions${arrow("imp")}</th>
+        <th class="sortable" data-s="dImp" style="text-align:left">% Δ${arrow("dImp")}</th><th class="sortable" data-s="ctr">CTR${arrow("ctr")}</th><th class="sortable" data-s="dCtr">% Δ${arrow("dCtr")}</th>
+      </tr></thead><tbody>${rows.map(r => `<tr data-k="${r.k}" class="${sel.has(r.k) ? "sel" : ""}" title="${r.name}\nSpend ${money(r.s.spend)} · Clicks ${short(r.s.clk)} · Conv. ${short(r.s.conv)}">
+        <td>${r.name}</td><td class="h" style="${heat(r.imp, mImp, "214,196,248")}">${short(r.imp)}</td><td class="h">${chgHTML(r.dImp)}</td>
+        <td style="${heat(r.ctr || 0, mCtr, "205,180,246")}">${pct(r.ctr || 0)}</td><td>${chgHTML(r.dCtr)}</td></tr>`).join("")}</tbody></table></div>`;
+    const el = document.getElementById(T.id);
+    el.querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => {
+      const k = +tr.dataset.k, set = state.f[T.key];
+      if (set.size === 1 && set.has(k)) set.clear(); else { set.clear(); set.add(k); }
+      render();
+    });
+    el.querySelectorAll("th.sortable").forEach(th => th.onclick = () => {
+      const by = th.dataset.s, s0 = state.sort[T.id] || {by:"imp", dir:-1};
+      state.sort[T.id] = {by, dir: s0.by === by ? -s0.dir : (by === "name" ? 1 : -1)}; render();
+    });
+  }
+}
+
+/* ---------------- CSV export & clear ---------------- */
+function download(name, rows){
+  const csv = rows.map(r => r.map(v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(",")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"})); a.download = name; a.click();
+}
+document.addEventListener("click", e => {
+  const ex = e.target.closest("[data-export]"), cl = e.target.closest("[data-clear]"), ck = e.target.closest("[data-clearkey]");
+  if (ex){
+    if (ex.dataset.export === "chart"){
+      const {keys, g, series, m} = chartModel;
+      download(`trend_${state.metric}.csv`, [["period", ...series.map(s => s.name)], ...keys.map((k, i) => [bucketLabel(k, g), ...series.map(s => isFinite(s.vals[i]) ? +s.vals[i].toFixed(4) : "")])]);
+    } else {
+      const {T, rows} = tableData[ex.dataset.export];
+      download(`${T.key}_performance.csv`, [[T.col, "impressions", "impressions_pct_change", "clicks", "ctr", "ctr_pct_change", "spend", "conversions"],
+        ...rows.map(r => [r.name, r.imp, isFinite(r.dImp.v) ? +(r.dImp.v * 100).toFixed(2) : "", r.s.clk, +(r.ctr * 100).toFixed(3), isFinite(r.dCtr.v) ? +(r.dCtr.v * 100).toFixed(2) : "", +r.s.spend.toFixed(2), r.s.conv])]);
+    }
+  }
+  if (cl){ Object.values(state.f).forEach(s => s.clear()); render(); }
+  if (ck){ state.f[ck.dataset.clearkey].clear(); render(); }
+});
+
+/* ---------------- main render ---------------- */
+function render(){
+  // keep filter selections valid; update filter button labels
+  document.querySelectorAll(".flt[data-key]").forEach(w => {
+    const k = w.dataset.key, set = state.f[k], b = w.querySelector("button"), l = w.querySelector(".lbl");
+    l.textContent = set.size === 0 ? w._label : set.size === 1 ? D.dims[k][[...set][0]] : `${w._label} (${set.size})`;
+    b.classList.toggle("on", set.size > 0);
+    if (w.querySelector(".panel.open")) w.querySelector("input[type=search]").dispatchEvent(new Event("input"));
+  });
+  dateLbl.textContent = `${fmtDay(state.from)} - ${fmtDay(state.to)}`;
+  dFrom.value = dayISO(state.from); dTo.value = dayISO(state.to);
+  const {pFrom, pTo} = periods();
+  cmpNote.textContent = pFrom >= 0 ? `Compared with ${fmtDay(pFrom)} – ${fmtDay(pTo)}` : "No comparison data before Jan 1, 2022";
+  dw.querySelectorAll(".presets button").forEach(b => { const p = PRESETS[+b.dataset.i]; b.classList.toggle("sel", isoDay(p[1]) === state.from && isoDay(p[2]) === state.to); });
+  const F = filtered();
+  renderKPIs(F); renderChart(F); renderTables(F);
+}
+let rT; window.addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(() => renderChart(filtered()), 120); });
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+// =====================================================================
+//  Improvado Executive Summary – DAX
+//  Fact table: Marketing  (import of data/marketing_daily.csv)
+//  Create the 'Date' table first (Modeling > New table), mark it as a date
+//  table on [Date] and relate 'Date'[Date] 1 ──* Marketing[date].
+//  Then create every measure below (Modeling > New measure) in a
+//  "_Measures" table (Enter data > empty table named _Measures).
+// =====================================================================
+
+
+// ---------------------------------------------------------------------
+// 1) DATE TABLE  (Modeling > New table)
+// ---------------------------------------------------------------------
+Date =
+ADDCOLUMNS (
+    CALENDAR ( DATE ( 2022, 1, 1 ), DATE ( 2023, 12, 31 ) ),
+    "Year", YEAR ( [Date] ),
+    "Month Num", MONTH ( [Date] ),
+    "Month Year", FORMAT ( [Date], "mmm yyyy" ),
+    "Month Index", YEAR ( [Date] ) * 12 + MONTH ( [Date] ),     // Sort "Month Year" by this column
+    "Week Start", [Date] - WEEKDAY ( [Date], 3 ),
+    "Quarter", "Q" & QUARTER ( [Date] ) & " " & YEAR ( [Date] )
+)
+
+
+// ---------------------------------------------------------------------
+// 2) BASE MEASURES
+// ---------------------------------------------------------------------
+Spend = SUM ( Marketing[spend] )                       // format: \$#,0.00,,"M"  (or Currency)
+Impressions = SUM ( Marketing[impressions] )           // format: #,0.0,,"M"
+Clicks = SUM ( Marketing[clicks] )
+Conversions = SUM ( Marketing[conversions] )           // format: #,0.0,"K"
+Video Views = SUM ( Marketing[video_views] )           // format: #,0.0,,"M"
+
+CTR = DIVIDE ( [Clicks], [Impressions] )               // format: 0.00%
+CPM = DIVIDE ( [Spend], [Impressions] ) * 1000         // format: \$#,0.00
+CPC = DIVIDE ( [Spend], [Clicks] )                     // format: \$#,0.00
+Conversion Rate = DIVIDE ( [Conversions], [Clicks] )   // format: 0.00%
+CPA = DIVIDE ( [Spend], [Conversions] )                // format: \$#,0.00  (useful in tooltips)
+
+
+// ---------------------------------------------------------------------
+// 3) PREVIOUS PERIOD  (same number of days immediately before the
+//    range picked in the date slicer – e.g. 2023 full year -> 2022)
+// ---------------------------------------------------------------------
+PP Has Data =
+VAR _min = MIN ( 'Date'[Date] )
+VAR _days = DATEDIFF ( _min, MAX ( 'Date'[Date] ), DAY ) + 1
+RETURN _min - _days >= DATE ( 2022, 1, 1 )
+
+Spend PP =
+VAR _min = MIN ( 'Date'[Date] )
+VAR _max = MAX ( 'Date'[Date] )
+VAR _days = DATEDIFF ( _min, _max, DAY ) + 1
+RETURN
+    IF ( [PP Has Data],
+        CALCULATE ( [Spend],
+            FILTER ( ALL ( 'Date' ), 'Date'[Date] >= _min - _days && 'Date'[Date] <= _min - 1 ) ) )
+
+Impressions PP =
+VAR _min = MIN ( 'Date'[Date] )
+VAR _days = DATEDIFF ( _min, MAX ( 'Date'[Date] ), DAY ) + 1
+RETURN
+    IF ( [PP Has Data],
+        CALCULATE ( [Impressions],
+            FILTER ( ALL ( 'Date' ), 'Date'[Date] >= _min - _days && 'Date'[Date] <= _min - 1 ) ) )
+
+Clicks PP =
+VAR _min = MIN ( 'Date'[Date] )
+VAR _days = DATEDIFF ( _min, MAX ( 'Date'[Date] ), DAY ) + 1
+RETURN
+    IF ( [PP Has Data],
+        CALCULATE ( [Clicks],
+            FILTER ( ALL ( 'Date' ), 'Date'[Date] >= _min - _days && 'Date'[Date] <= _min - 1 ) ) )
+
+Conversions PP =
+VAR _min = MIN ( 'Date'[Date] )
+VAR _days = DATEDIFF ( _min, MAX ( 'Date'[Date] ), DAY ) + 1
+RETURN
+    IF ( [PP Has Data],
+        CALCULATE ( [Conversions],
+            FILTER ( ALL ( 'Date' ), 'Date'[Date] >= _min - _days && 'Date'[Date] <= _min - 1 ) ) )
+
+Video Views PP =
+VAR _min = MIN ( 'Date'[Date] )
+VAR _days = DATEDIFF ( _min, MAX ( 'Date'[Date] ), DAY ) + 1
+RETURN
+    IF ( [PP Has Data],
+        CALCULATE ( [Video Views],
+            FILTER ( ALL ( 'Date' ), 'Date'[Date] >= _min - _days && 'Date'[Date] <= _min - 1 ) ) )
+
+CTR PP = DIVIDE ( [Clicks PP], [Impressions PP] )
+CPM PP = DIVIDE ( [Spend PP], [Impressions PP] ) * 1000
+CPC PP = DIVIDE ( [Spend PP], [Clicks PP] )
+Conversion Rate PP = DIVIDE ( [Conversions PP], [Clicks PP] )
+
+
+// ---------------------------------------------------------------------
+// 4) TABLE DELTAS  (% change, numeric so the column still sorts)
+//    Custom format string for both:   0.0% ▲;-0.0% ▼;0.0%
+//    Font color (Conditional formatting > Rules): >=0 #2F9D55, <0 #E5484D
+//    A blank result (no data in the previous period, e.g. LinkedIn Ads,
+//    which launched in 2023) shows empty – same idea as "-" in the mock.
+// ---------------------------------------------------------------------
+Impressions % Δ =
+VAR p = [Impressions PP]
+RETURN IF ( NOT ISBLANK ( p ) && p <> 0, DIVIDE ( [Impressions] - p, p ) )
+
+CTR % Δ =
+VAR p = [CTR PP]
+RETURN IF ( NOT ISBLANK ( p ) && p <> 0, DIVIDE ( [CTR] - p, p ) )
+
+
+// ---------------------------------------------------------------------
+// 5) KPI CARD DELTA LABELS (absolute change, like the original cards)
+//    Put the label measure in the card's reference label / a text box,
+//    and the color measure in Font color > fx > Field value.
+//    Cost metrics (CPM, CPC) are "lower is better", so colors flip.
+// ---------------------------------------------------------------------
+Spend Δ Label =
+VAR d = [Spend] - [Spend PP]
+RETURN IF ( ISBLANK ( [Spend PP] ), "–",
+    IF ( d >= 0, "▲ ", "▼ " ) & "$" & FORMAT ( ABS ( d ) / 1000000, "#,0.00" ) & "M" )
+
+CPM Δ Label =
+VAR d = [CPM] - [CPM PP]
+RETURN IF ( ISBLANK ( [CPM PP] ), "–", IF ( d >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( d ), "$#,0.00" ) )
+
+CTR Δ Label =
+VAR d = [CTR] - [CTR PP]
+RETURN IF ( ISBLANK ( [CTR PP] ), "–", IF ( d >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( d ), "0.00%" ) )
+
+CPC Δ Label =
+VAR d = [CPC] - [CPC PP]
+RETURN IF ( ISBLANK ( [CPC PP] ), "–", IF ( d >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( d ), "$#,0.00" ) )
+
+Video Views Δ Label =
+VAR d = [Video Views] - [Video Views PP]
+RETURN IF ( ISBLANK ( [Video Views PP] ), "–",
+    IF ( d >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( d ) / 1000000, "#,0.00" ) & "M" )
+
+Impressions Δ Label =
+VAR d = [Impressions] - [Impressions PP]
+RETURN IF ( ISBLANK ( [Impressions PP] ), "–",
+    IF ( d >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( d ) / 1000000, "#,0.00" ) & "M" )
+
+Conversions Δ Label =
+VAR d = [Conversions] - [Conversions PP]
+RETURN IF ( ISBLANK ( [Conversions PP] ), "–",
+    IF ( d >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( d ) / 1000, "#,0.0" ) & "K" )
+
+Conversion Rate Δ Label =
+VAR d = [Conversion Rate] - [Conversion Rate PP]
+RETURN IF ( ISBLANK ( [Conversion Rate PP] ), "–", IF ( d >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( d ), "0.00%" ) )
+
+// Colors: "higher is better" metrics
+Spend Δ Color = IF ( [Spend] >= [Spend PP], "#2F9D55", "#E5484D" )
+CTR Δ Color = IF ( [CTR] >= [CTR PP], "#2F9D55", "#E5484D" )
+Video Views Δ Color = IF ( [Video Views] >= [Video Views PP], "#2F9D55", "#E5484D" )
+Impressions Δ Color = IF ( [Impressions] >= [Impressions PP], "#2F9D55", "#E5484D" )
+Conversions Δ Color = IF ( [Conversions] >= [Conversions PP], "#2F9D55", "#E5484D" )
+Conversion Rate Δ Color = IF ( [Conversion Rate] >= [Conversion Rate PP], "#2F9D55", "#E5484D" )
+// Colors: "lower is better" metrics
+CPM Δ Color = IF ( [CPM] <= [CPM PP], "#2F9D55", "#E5484D" )
+CPC Δ Color = IF ( [CPC] <= [CPC PP], "#2F9D55", "#E5484D" )
+
+
+// ---------------------------------------------------------------------
+// 6) OPTIONAL – metric switcher for the trend chart (field parameter)
+//    Modeling > New parameter > Fields: Spend, Impressions, Clicks,
+//    Conversions, CTR, CPC.  Put the parameter in the line chart's Y axis
+//    and add a slicer of the parameter as a small dropdown above it.
+// ---------------------------------------------------------------------
